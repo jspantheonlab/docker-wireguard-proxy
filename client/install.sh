@@ -591,7 +591,7 @@ set_claude() {  # $1 = on|off
   [ -f "$SETTINGS" ] && command -v jq >/dev/null || return 0
   local p="http://$LISTEN" filter tmp   # via gost: only PAC hosts take the slower office hop
   if [ "$1" = on ]; then
-    filter='.env = ((.env // {}) + {HTTP_PROXY: $p, HTTPS_PROXY: $p, NO_PROXY: "localhost,127.0.0.1,::1,.local"})'
+    filter='.env = ((.env // {}) + {HTTP_PROXY: $p, HTTPS_PROXY: $p, NO_PROXY: "localhost,127.0.0.1,::1,.local,.aitention.com,.numa"})'
   else
     filter='del(.env.HTTP_PROXY, .env.HTTPS_PROXY, .env.NO_PROXY) | if .env == {} then del(.env) else . end'
   fi

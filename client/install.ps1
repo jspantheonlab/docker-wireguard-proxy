@@ -337,7 +337,7 @@ function Set-Claude($on) {
     if (-not (Test-Path $Settings)) { return }
     try { $json = [IO.File]::ReadAllText($Settings) | ConvertFrom-Json } catch { Log 'claude settings: unreadable, skipped'; return }
     $p = "http://$($Cfg.Listen)"   # via gost: only PAC hosts take the slower office hop
-    $want = [ordered]@{ HTTP_PROXY = $p; HTTPS_PROXY = $p; NO_PROXY = 'localhost,127.0.0.1,::1,.local' }
+    $want = [ordered]@{ HTTP_PROXY = $p; HTTPS_PROXY = $p; NO_PROXY = 'localhost,127.0.0.1,::1,.local,.aitention.com,.numa' }
     $cur = $json.env
     $changed = $false
     if ($on) {
