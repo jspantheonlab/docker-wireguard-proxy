@@ -194,6 +194,8 @@ bypasses:
     path: $hostsPath
 log:
   output: $logPath
+  level: warn   # info logs every connection: GBs a day
+  rotation: { maxSize: 10, maxBackups: 1 }
 "@
 
 Write-Utf8 (Join-Path $Dir 'gost-direct.yaml') @"
@@ -206,6 +208,8 @@ services:
   listener: { type: tcp }
 log:
   output: $logPath
+  level: warn   # info logs every connection: GBs a day
+  rotation: { maxSize: 10, maxBackups: 1 }
 "@
 # Start direct; proxy-auto switches to office mode if we're there.
 Copy-Item (Join-Path $Dir 'gost-direct.yaml') (Join-Path $Dir 'gost.yaml') -Force
@@ -332,7 +336,7 @@ function Set-Gost($on) {
 function Set-Claude($on) {
     if (-not (Test-Path $Settings)) { return }
     try { $json = [IO.File]::ReadAllText($Settings) | ConvertFrom-Json } catch { Log 'claude settings: unreadable, skipped'; return }
-    $p = "http://$($Cfg.ProxyHost):$($Cfg.ProxyPort)"
+    $p = "http://$($Cfg.Listen)"   # via gost: only PAC hosts take the slower office hop
     $want = [ordered]@{ HTTP_PROXY = $p; HTTPS_PROXY = $p; NO_PROXY = 'localhost,127.0.0.1,::1,.local' }
     $cur = $json.env
     $changed = $false
