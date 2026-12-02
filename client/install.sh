@@ -367,6 +367,8 @@ bypasses:
   reload: 60s
   file:
     path: $CONF/hosts.txt
+# Per-connection lines are info level and grew this log by GBs a day.
+log: { level: warn }
 EOF
 
 cat > "$CONF/gost-direct.yaml" <<EOF
@@ -377,6 +379,7 @@ services:
   addr: $LISTEN
   handler: { type: auto }
   listener: { type: tcp }
+log: { level: warn }
 EOF
 # Start direct; proxy-auto switches to office mode if we're there.
 cp "$CONF/gost-direct.yaml" "$CONF/gost.yaml"
@@ -586,7 +589,7 @@ set_system() {  # $1 = on|off (macOS only)
 
 set_claude() {  # $1 = on|off
   [ -f "$SETTINGS" ] && command -v jq >/dev/null || return 0
-  local p="http://$PROXY_HOST:$PROXY_PORT" filter tmp
+  local p="http://$LISTEN" filter tmp   # via gost: only PAC hosts take the slower office hop
   if [ "$1" = on ]; then
     filter='.env = ((.env // {}) + {HTTP_PROXY: $p, HTTPS_PROXY: $p, NO_PROXY: "localhost,127.0.0.1,::1,.local"})'
   else
@@ -715,6 +718,7 @@ EOF
   # is stopped, so it starts once in the right mode (launchd delays a quick
   # second restart by ~10s).
   launchctl bootout "$DOMAIN/$GOST_LABEL" 2>/dev/null || true
+  : > "$LOGS/gost.log"   # drop logs from older installs that logged every connection
   launchctl bootout "$DOMAIN/$AUTO_LABEL" 2>/dev/null || true
   launchctl bootout "$DOMAIN/$RELAY_LABEL" 2>/dev/null || true
   if [ "$USE_RELAY" = 1 ]; then
