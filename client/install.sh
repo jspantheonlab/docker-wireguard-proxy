@@ -318,6 +318,7 @@ def handle(client, target):
     except OSError:
         client.close()
         return
+    upstream.settimeout(None)  # the timeout is for connecting only; replies may pause
     threading.Thread(target=pipe, args=(client, upstream), daemon=True).start()
     pipe(upstream, client)
 
