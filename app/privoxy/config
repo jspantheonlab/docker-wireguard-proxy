@@ -8,3 +8,6 @@ debug    64 # debug regular expression filters
 
 
 permit-access  ${WG_PROXY_PERMIT}
+
+# Default is 128, which CI image builds plus office use exceed ("Too many open connections").
+max-client-connections  400
