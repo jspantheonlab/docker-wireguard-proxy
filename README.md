@@ -40,7 +40,7 @@ environment:
   - VPN_TYPE=openvpn
 ```
 
-For `wireguard`, put `wg0.conf` style files in the config folder. For `openvpn`, put `client.ovpn` there - `--cd` is set to that folder, so relative `ca`/`cert`/`key`/`tls-auth` paths inside the file resolve correctly. OpenVPN always runs with `--redirect-gateway def1` so all container traffic uses the tunnel (the PAC/proxy still does the per-host split).
+For `wireguard`, put `wg0.conf` style files in the config folder. For `openvpn`, put `client.ovpn` there - `--cd` is set to that folder, so relative `ca`/`cert`/`key`/`tls-auth` paths inside the file resolve correctly. OpenVPN always runs with `--redirect-gateway def1` so all container traffic uses the tunnel (the PAC/proxy still does the per-host split). While OpenVPN is connecting or down, internet traffic is blocked instead of going out directly. This needs IP addresses, not hostnames, in the `.ovpn`'s `remote` lines.
 
 If the `.ovpn` contains a bare `auth-user-pass` line (username/password login), put the credentials in `<config_folder>/auth.txt` - username on the first line, password on the second. The container exits with an error if that file is missing, rather than hanging on an interactive prompt.
 
