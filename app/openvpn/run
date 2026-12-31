@@ -26,4 +26,5 @@ exec openvpn \
     --cd "$(dirname "${cfg}")" \
     --config "$(basename "${cfg}")" \
     "$@" \
-    --redirect-gateway def1
+    --redirect-gateway def1 \
+    --mark 1
